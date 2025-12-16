@@ -66,7 +66,8 @@
         .light-theme .dropdown-item:hover { background-color: #f0f0f0; }
 
         /* High specificity rule to ensure pure black text on the 'About Results' list in light theme. */
-        .light-theme #about-results ul {
+        .light-theme #about-results ul,
+        .light-theme #how-to-use ul {
             color: #000000;
         }
         
@@ -208,6 +209,18 @@
                         <li>Always prioritize good form over hitting a calculated weight.</li>
                     </ul>
                 </div>
+
+                <!-- NEW: How to use this information Section -->
+                <div id="how-to-use" class="pt-2 mt-6">
+                    <h4 class="text-xl font-bold uppercase tracking-wider mb-2 border-b dark:border-gray-700 border-gray-300 pb-2">How to Use This Information</h4>
+                    <ul class="text-sm space-y-2 dark:text-gray-400 text-black list-disc list-inside px-2">
+                        <li><strong>Set Training Loads:</strong> Use the "Training Zone Targets" to select the correct weight for your workout's goal (e.g., use 75% for volume work, 90% for pure strength).</li>
+                        <li><strong>Track Progression:</strong> If you successfully hit your estimated Rep Max targets (e.g., 5RM), it's time to increase your 1RM calculation or attempt a higher weight.</li>
+                        <li><strong>Safety Margin:</strong> When training, always start with 5-10% less than the calculated target weights until you confirm your true strength level.</li>
+                        <li><strong>Periodization:</strong> Cycle between different training zones (Strength, Hypertrophy, Endurance) over several weeks to maximize different fitness adaptations.</li>
+                    </ul>
+                </div>
+                <!-- END NEW SECTION -->
 
                 <!-- Action Buttons -->
                 <div class="flex space-x-3 pt-4 border-t dark:border-gray-700 border-gray-300 mt-6 transition-colors">
@@ -699,6 +712,14 @@ Estimated 1RM: ${final1rm} ${unit} (Epley Formula)
                     textToCopy += `${repsText}: ${weight} ${unit}\n`;
                 });
                 
+                textToCopy += `
+--- How to Use This Information ---
+* Set Training Loads: Use the Training Zone Targets to select the correct weight for your workout's goal.
+* Track Progression: If you successfully hit your estimated Rep Max targets, it's time to increase your 1RM calculation.
+* Safety Margin: When training, always start with 5-10% less than the calculated target weights until you confirm your true strength level.
+* Periodization: Cycle between different training zones (Strength, Hypertrophy, Endurance) over several weeks.
+`;
+
                 textToCopy = textToCopy.trim();
 
                 const textarea = document.createElement('textarea');
