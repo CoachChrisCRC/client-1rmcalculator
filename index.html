@@ -3,42 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>1RM Calculator - Coach Chris</title>
+    <title>Tool Kit: 1RM Calculator - Coach Chris</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Load Lucide icons for aesthetics -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         /* Import custom fonts: Inter for body, Oswald for branding */
+        /* FIX: Restored stable font weight syntax for Inter and Oswald */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Oswald:wght@400;500;700&display=swap');
         
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #000000; /* Dark background from CB1 */
-            color: #ffffff; /* Light text from CB1 */
             min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s; /* Smooth theme transitions */
         }
 
         .font-brand {
             font-family: 'Oswald', sans-serif; /* Branding font from CB1 */
         }
 
-        /* Input styling for the dark theme from CB1 */
-        input {
+        /* --- DARK THEME (Default) --- */
+        .dark-theme {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        .dark-theme input {
             background-color: #111111;
             border: 1px solid #333333;
             color: #ffffff;
-            padding: 0.75rem;
-            border-radius: 0.25rem;
-            transition: border-color 0.2s;
-            font-size: 1rem; /* Ensure good size for mobile tap target */
         }
-
-        input:focus {
-            outline: none;
+        .dark-theme input:focus {
             border-color: #ffffff;
         }
+        /* Primary/Inverse classes for Dark Theme */
+        .dark-theme .border-primary { border-color: #ffffff; }
+        .dark-theme .text-primary-inverse { color: #000000; }
+        .dark-theme .bg-primary-inverse { background-color: #ffffff; }
+        /* Dropdown styling for dark theme */
+        .dark-theme .dropdown-menu { background-color: #1a1a1a; border-color: #333333; }
+        .dark-theme .dropdown-item:hover { background-color: #2a2a2a; }
+
+
+        /* --- LIGHT THEME --- */
+        .light-theme {
+            background-color: #ffffff;
+            color: #111111;
+        }
+        .light-theme input {
+            background-color: #ffffff; 
+            border: 1px solid #cccccc;
+            color: #111111;
+        }
+        .light-theme input:focus {
+            border-color: #000000;
+        }
+        /* Primary/Inverse classes for Light Theme */
+        .light-theme .border-primary { border-color: #000000; }
+        .light-theme .text-primary-inverse { color: #ffffff; }
+        .light-theme .bg-primary-inverse { background-color: #000000; }
+        /* Dropdown styling for light theme */
+        .light-theme .dropdown-menu { background-color: #ffffff; border-color: #cccccc; }
+        .light-theme .dropdown-item:hover { background-color: #f0f0f0; }
+
+        /* High specificity rule to ensure pure black text on the 'About Results' list in light theme. */
+        .light-theme #about-results ul {
+            color: #000000;
+        }
         
-        /* Hide number input spinners (from CB2) */
+        /* Hide number input spinners */
         input[type="number"]::-webkit-outer-spin-button,
         input[type="number"]::-webkit-inner-spin-button {
             -webkit-appearance: none;
@@ -49,17 +81,40 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center">
+<body class="min-h-screen flex flex-col items-center dark-theme">
 
-    <!-- Header / Branding Area (From Code Block 1) -->
-    <header class="w-full max-w-md px-6 py-8 flex justify-between items-start">
+    <!-- Header / Branding Area -->
+    <header class="w-full max-w-md px-6 py-8 flex justify-between items-start relative">
+        <!-- Left Column: Branding -->
         <div class="flex flex-col select-none">
-            <h1 class="font-brand font-bold text-4xl leading-none tracking-wide text-white mb-1">COACH CHRIS</h1>
-            <h2 class="font-brand font-bold text-lg leading-none text-gray-400 mb-[2px]">CIRCULAR ROOTS COACHING</h2>
-            <h3 class="font-brand font-bold text-lg leading-none text-gray-600">TRAIN UNCNVNTNL</h3>
+            <h1 id="brand-h1" class="font-brand font-bold text-4xl leading-none tracking-wide text-white mb-1">COACH CHRIS</h1>
+            <h2 class="font-brand font-bold text-lg leading-none text-gray-400 mb-[2px] dark:text-gray-400 text-gray-600">CIRCULAR ROOTS COACHING</h2>
+            <h3 class="font-brand font-bold text-lg leading-none text-gray-600 dark:text-gray-600 text-gray-400">TRAIN UNCNVNTNL</h3>
         </div>
-        <div class="pt-1">
-             <i data-lucide="dumbbell" class="w-8 h-8 text-white"></i>
+        
+        <!-- Right Column: Icon + Menu Trigger + Dropdown -->
+        <div class="flex flex-col items-end space-y-2 relative">
+            
+            <!-- 1. Dumbbell Icon (ID added for JS theme control) -->
+            <i id="dumbbell-icon" data-lucide="dumbbell" class="w-8 h-8"></i>
+
+            <!-- 2. Menu Trigger (Hamburger) -->
+            <button id="menu-button" class="p-1 rounded-full hover:opacity-80 transition-opacity">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+
+            <!-- 3. Dropdown Menu (Initially Hidden) -->
+            <div id="settings-menu" class="dropdown-menu absolute right-0 top-full mt-2 w-48 rounded-lg shadow-xl border p-2 z-10 hidden">
+                <p class="text-xs font-bold uppercase tracking-wider mb-1 px-2 dark:text-gray-400 text-gray-700">Theme</p>
+                <button type="button" data-theme="dark" class="dropdown-item flex items-center w-full px-2 py-2 text-sm rounded-md transition-colors theme-option">
+                    <i data-lucide="moon" class="w-4 h-4 mr-2"></i>
+                    Dark Theme
+                </button>
+                <button type="button" data-theme="light" class="dropdown-item flex items-center w-full px-2 py-2 text-sm rounded-md transition-colors theme-option">
+                    <i data-lucide="sun" class="w-4 h-4 mr-2"></i>
+                    Light Theme
+                </button>
+            </div>
         </div>
     </header>
 
@@ -68,81 +123,84 @@
         <div class="w-full pt-4 h-full">
             <h2 class="font-brand text-4xl uppercase tracking-widest font-bold mb-8 text-center">1RM Calculator</h2>
             
-            <!-- FORM CONTAINER (Used CB2's form structure and ID) -->
+            <!-- FORM CONTAINER -->
             <form id="calculator-form">
-                <p class="text-center text-gray-400 text-sm mb-6">
+                <!-- Introductory Text -->
+                <p class="text-center text-sm mb-6 dark:text-gray-400 text-black">
                     Calculate your estimated One-Rep Max (1RM) based on a sub-maximal lift (2-12 reps).
                 </p>
 
-                <!-- MASTER UNIT TOGGLE (From CB2, styled for CB1's dark theme) -->
-                <div class="flex justify-between items-center space-x-3 mb-6 pt-2 pb-4 border-b border-gray-700">
-                    <span class="text-sm font-bold uppercase text-gray-400">Weight Unit:</span>
+                <!-- MASTER UNIT TOGGLE -->
+                <div class="flex justify-between items-center space-x-3 mb-6 pt-2 pb-4 border-b dark:border-gray-700 border-gray-300 transition-colors">
+                    <!-- Weight Unit Label: Uses text-gray-900 in light theme -->
+                    <span class="text-sm font-bold uppercase dark:text-gray-400 text-gray-900">Weight Unit:</span>
                     <div class="flex items-center space-x-2">
-                        <span id="unit-label-kg" class="text-sm font-bold text-white transition-colors">KG</span>
+                        <!-- KG Label (Active state color set via JS) -->
+                        <span id="unit-label-kg" class="text-sm font-bold transition-colors">KG</span>
                         <button type="button" id="master-toggle" class="relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white bg-white" role="switch" aria-checked="false">
                             <!-- Toggle Slider: translate-x-0 (KG) or translate-x-5 (LBS) -->
                             <span class="pointer-events-none inline-block h-5 w-5 rounded-full bg-black shadow transform ring-0 transition ease-in-out duration-200 translate-x-0"></span>
                         </button>
-                        <span id="unit-label-lbs" class="text-sm font-medium text-gray-400 transition-colors">LBS</span>
+                        <!-- LBS Label (Inactive state color set via JS) -->
+                        <span id="unit-label-lbs" class="text-sm font-medium transition-colors">LBS</span>
                     </div>
                 </div>
                 
                 <div id="one-rm-input-form" class="space-y-4">
                     
-                    <!-- Weight Lifted Input Group (From CB2 - dual inputs, managed by JS visibility) -->
+                    <!-- Weight Lifted Input Group -->
                     <label class="block">
                         <span class="text-sm font-bold block mb-1">Weight Lifted (<span id="weight-unit-label">KG</span>)</span>
-                        <!-- KG Input -->
                         <div id="weight_kg_group" class="hidden">
                             <input type="number" id="weight_kg" step="0.1" placeholder="e.g. 100" required class="w-full">
                         </div>
-                        <!-- LBS Input -->
                         <div id="weight_lbs_group" class="hidden">
                             <input type="number" id="weight_lbs" step="0.1" placeholder="e.g. 225" required class="w-full">
                         </div>
                     </label>
 
-                    <!-- Reps Performed Input (Used CB2's ID for consistency: 'reps') -->
+                    <!-- Reps Performed Input -->
                     <label class="block">
                         <span class="text-sm font-bold block mb-1">Repetitions Performed (2-12)</span>
                         <input id="reps" type="number" min="2" max="12" placeholder="e.g., 5" required class="w-full">
                     </label>
                     
                     <!-- Submit Button -->
-                    <button type="submit" id="calculate-btn" class="w-full mt-6 py-4 bg-white text-black text-xl font-bold uppercase rounded-sm hover:opacity-80 transition-opacity shadow-lg">
+                    <button type="submit" id="calculate-btn" class="w-full mt-6 py-4 bg-primary-inverse text-primary-inverse text-xl font-bold uppercase rounded-sm hover:opacity-80 transition-opacity shadow-lg">
                         ESTIMATE 1RM & TRAINING ZONES
                     </button>
                 </div>
             </form>
 
-            <!-- RESULTS DISPLAY (Styled from CB1, populated by CB2 logic) -->
-            <div id="results" class="hidden mt-8 pt-6 border-t border-gray-700 space-y-4">
+            <!-- RESULTS DISPLAY -->
+            <div id="results" class="hidden mt-8 pt-6 border-t dark:border-gray-700 border-gray-300 space-y-4 transition-colors">
                 <h3 class="text-xl font-bold uppercase tracking-wider mb-2">Estimated Strength</h3>
                 
-                <!-- Primary 1RM Result Area (Matches CB1's large display style) -->
-                <div class="p-4 border border-white rounded-lg text-center">
-                    <p class="text-sm uppercase text-gray-400">Your Max Lift (1RM - Epley Formula)</p>
-                    <p class="text-5xl font-brand font-bold mt-1 text-white">
+                <!-- Primary 1RM Result Area -->
+                <div class="p-4 border border-primary rounded-lg text-center">
+                    <!-- Uses text-gray-900 in light theme -->
+                    <p class="text-sm uppercase text-gray-400 dark:text-gray-400 text-gray-900">Your Max Lift (1RM - Epley Formula)</p>
+                    <p class="text-5xl font-brand font-bold mt-1">
                         <span id="final-1rm">0.0 KG</span>
                     </p>
                 </div>
 
-                <!-- Training Zone List (From CB2's list structure, styled for CB1) -->
+                <!-- Training Zone List -->
                 <div id="training-zones" class="pt-2">
-                    <h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Training Zone Targets</h4>
+                    <h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b dark:border-gray-700 border-gray-300 pb-2">Training Zone Targets</h4>
                     <!-- Data injected by JS -->
                 </div>
                 
-                <!-- Rep Max List (New Section) -->
+                <!-- Rep Max List -->
                 <div id="rep-max-targets" class="pt-2">
-                    <h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Estimated Rep Max Weights</h4>
+                    <h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b dark:border-gray-700 border-gray-300 pb-2">Estimated Rep Max Weights</h4>
                     <!-- Data injected by JS -->
                 </div>
                 
                 <!-- About Your Results Section with <strong> tags -->
                 <div id="about-results" class="pt-2 mt-6">
-                    <h4 class="text-xl font-bold uppercase tracking-wider mb-2 border-b border-gray-700 pb-2">About Your Results</h4>
-                    <ul class="text-sm space-y-2 text-gray-400 list-disc list-inside px-2">
+                    <h4 class="text-xl font-bold uppercase tracking-wider mb-2 border-b dark:border-gray-700 border-gray-300 pb-2">About Your Results</h4>
+                    <ul class="text-sm space-y-2 dark:text-gray-400 text-black list-disc list-inside px-2">
                         <li>The Rep Max targets assume perfect execution and recovery, but serve as excellent benchmarks for setting weight progression.</li>
                         <li><strong>Strength (80-100%):</strong> Low reps (1-6), high intensity, maximizing neurological adaptations.</li>
                         <li><strong>Hypertrophy/Volume (60-80%):</strong> Moderate reps (6-15), focusing on mechanical tension and metabolic stress.</li>
@@ -151,19 +209,21 @@
                     </ul>
                 </div>
 
-                <!-- Action Buttons (From CB2, styled for CB1's theme) -->
-                <div class="flex space-x-3 pt-4 border-t border-gray-700 mt-6">
-                    <button type="button" id="copy-results-btn" class="flex-1 flex items-center justify-center py-3 px-4 text-sm font-semibold text-black bg-white rounded-lg hover:bg-gray-200 transition duration-300 shadow-md">
-                        <i data-lucide="copy" class="w-4 h-4 mr-2"></i>
+                <!-- Action Buttons -->
+                <div class="flex space-x-3 pt-4 border-t dark:border-gray-700 border-gray-300 mt-6 transition-colors">
+                    <!-- Text color is dynamically set using text-primary-inverse -->
+                    <button type="button" id="copy-results-btn" class="flex-1 flex items-center justify-center py-3 px-4 text-sm font-semibold text-primary-inverse bg-primary-inverse rounded-lg hover:opacity-80 transition duration-300 shadow-md">
+                        <i data-lucide="copy" class="w-4 h-4 mr-2 text-primary-inverse"></i>
                         Copy Results
                     </button>
-                    <button type="button" id="reset-btn" class="flex-1 flex items-center justify-center py-3 px-4 text-sm font-semibold text-white border border-gray-600 bg-gray-900 rounded-lg hover:bg-gray-800 transition duration-300 shadow-md">
+                    <button type="button" id="reset-btn" class="flex-1 flex items-center justify-center py-3 px-4 text-sm font-semibold border rounded-lg hover:opacity-80 transition duration-300 shadow-md dark:border-gray-600 dark:bg-gray-900 dark:text-white border-gray-300 bg-gray-100 text-black">
                         <i data-lucide="rotate-ccw" class="w-4 h-4 mr-2"></i>
                         Reset
                     </button>
                 </div>
 
-                <p class="text-xs text-gray-500 mt-4 pt-4 border-t border-gray-800 text-center">
+                <!-- Epley Formula Footer Text -->
+                <p class="text-xs mt-4 pt-4 border-t dark:border-gray-800 border-gray-200 text-center dark:text-gray-500 text-black">
                     The 1RM is an estimated value calculated using the Epley formula: $1RM = W \times (1 + \frac{R}{30})$.
                 </p>
             </div>
@@ -171,19 +231,20 @@
         </div>
     </main>
 
-    <!-- Footer (UPDATED with full branding and tagline) -->
-    <footer class="w-full text-center py-6 px-6 text-gray-600 text-xs space-y-3">
-        <p class="text-gray-500 text-[10px] leading-relaxed max-w-sm mx-auto">
+    <!-- Footer -->
+    <footer class="w-full text-center py-6 px-6 text-xs space-y-3">
+        <!-- Disclaimer Text -->
+        <p class="text-[10px] leading-relaxed max-w-sm mx-auto dark:text-gray-500 text-black">
             Disclaimer: The 1RM estimates provided are based on the Epley formula and are theoretical. 
             Always consult a fitness professional and use proper form and caution when training near maximal capacity. 
             These calculations are for informational purposes only.
         </p>
         <!-- Dynamic Copyright Year -->
-        <p class="text-gray-400 font-semibold text-xs pt-1">
+        <p class="font-semibold text-xs pt-1 dark:text-gray-400 text-black">
             &copy; <span id="current-year"></span> Coach Chris | Circular Roots Coaching | Train UNCNVNTNL. All Rights Reserved
         </p>
-        <!-- Tagline with line breaks via spacing -->
-        <p class="text-gray-500 text-sm font-bold mt-4">
+        <!-- Tagline -->
+        <p class="text-sm font-bold mt-4 dark:text-gray-500 text-black">
             Fitter. Stronger. Better.
         </p>
     </footer>
@@ -192,19 +253,53 @@
         // Initialize Lucide Icons for dynamic buttons
         lucide.createIcons();
 
-        document.addEventListener('DOMContentLoaded', () => {
-            // --- DYNAMIC COPYRIGHT YEAR START ---
-            document.getElementById('current-year').textContent = new Date().getFullYear();
-            // --- DYNAMIC COPYRIGHT YEAR END ---
+        // Structured data for training zones, including goals and rep ranges
+        const trainingZonesData = [
+            { percent: 100, goal: "Max Effort / Testing", reps: "1 Rep Max" },
+            { percent: 95, goal: "Peak Strength", reps: "1-2 Reps" },
+            { percent: 90, goal: "Heavy Strength", reps: "2-4 Reps" },
+            { percent: 85, goal: "Strength / Power", reps: "4-6 Reps" },
+            { percent: 80, goal: "Primary Hypertrophy", reps: "6-8 Reps" },
+            { percent: 75, goal: "Hypertrophy Volume", reps: "8-10 Reps" },
+            { percent: 70, goal: "Endurance / Hypertrophy", reps: "10-12 Reps" },
+            { percent: 65, goal: "Muscular Endurance", reps: "12-15 Reps" },
+            { percent: 60, goal: "Conditioning / Warm-up", reps: "15-20 Reps" },
+            { percent: 55, goal: "Warm-up / Technique", reps: "20+ Reps" },
+            { percent: 50, goal: "Warm-up / Mobility", reps: "20+ Reps" }
+        ];
 
+        // Rep Max targets based on Epley formula approximation
+        const repMaxTargets = [
+            { reps: 1, percent: 100 }, 
+            { reps: 3, percent: 93.5 },
+            { reps: 5, percent: 87 }, 
+            { reps: 8, percent: 79 }, 
+            { reps: 10, percent: 75 },
+            { reps: 15, percent: 66.7 },
+            { reps: 20, percent: 60.0 },
+        ];
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.body;
             const form = document.getElementById('calculator-form');
             const resultsDiv = document.getElementById('results');
             
-            // MASTER UNIT STATE: 'kg' (default) or 'lbs'
+            // --- Theme Menu Elements ---
+            const menuButton = document.getElementById('menu-button');
+            const settingsMenu = document.getElementById('settings-menu');
+            const themeOptions = document.querySelectorAll('.theme-option');
+            const brandH1 = document.getElementById('brand-h1');
+            
+            // --- Icons for dynamic coloring ---
+            const dumbbellIcon = document.getElementById('dumbbell-icon');
+            const menuIconContainer = document.getElementById('menu-button');
+            
+            // --- Unit Toggle Elements ---
             let unitSystem = 'kg'; 
             let current1RM = 0; // Store the last calculated 1RM value
             const masterToggle = document.getElementById('master-toggle');
-            const toggleSlider = masterToggle.querySelector('span');
+            const unitToggleSlider = masterToggle.querySelector('span');
             const kgLabel = document.getElementById('unit-label-kg');
             const lbsLabel = document.getElementById('unit-label-lbs');
             const weightUnitLabel = document.getElementById('weight-unit-label');
@@ -216,25 +311,120 @@
             const inputWeightKg = document.getElementById('weight_kg');
             const inputWeightLbs = document.getElementById('weight_lbs');
             const inputReps = document.getElementById('reps');
-
-            // Standard training percentages (EXPANDED TO 50%)
-            const percentages = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50]; 
             
-            // Common Rep Max targets based on Epley formula approximation
-            const repMaxTargets = [
-                { reps: 1, percent: 100 }, // 1RM (100%)
-                { reps: 3, percent: 93.5 }, // Approx. 3RM (using W=1RM/(1+3/30))
-                { reps: 5, percent: 87 },  // Approx. 5RM
-                { reps: 8, percent: 79 },  // Approx. 8RM
-                { reps: 10, percent: 75 }, // Approx. 10RM
-            ];
+            // --- DYNAMIC COPYRIGHT YEAR START ---
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            // --- DYNAMIC COPYRIGHT YEAR END ---
+
+
+            // --- THEME LOGIC START ---
+
+            /**
+             * Applies the selected theme class to the body and updates branding/icon colors.
+             * @param {string} theme - 'dark' or 'light'.
+             */
+            function applyTheme(theme) {
+                const isDark = theme === 'dark';
+                
+                body.classList.remove('dark-theme', 'light-theme');
+                body.classList.add(isDark ? 'dark-theme' : 'light-theme');
+                
+                // Update Branding Text and Icon Colors
+                if (isDark) {
+                    // Dark theme: White text/icons
+                    brandH1.classList.remove('text-black');
+                    brandH1.classList.add('text-white');
+                    
+                    dumbbellIcon.classList.remove('text-black');
+                    dumbbellIcon.classList.add('text-white');
+                    menuIconContainer.classList.remove('text-black');
+                    menuIconContainer.classList.add('text-white');
+                } else {
+                    // Light theme: Black text/icons
+                    brandH1.classList.remove('text-white');
+                    brandH1.classList.add('text-black');
+                    
+                    dumbbellIcon.classList.remove('text-white');
+                    dumbbellIcon.classList.add('text-black');
+                    menuIconContainer.classList.remove('text-white');
+                    menuIconContainer.classList.add('text-black');
+                }
+                
+                // Close menu after selection
+                settingsMenu.classList.add('hidden');
+
+                // Update Unit Toggle colors based on theme
+                updateUnitToggleColors(isDark);
+            }
+            
+            /**
+             * Updates the unit toggle colors to match the current theme.
+             */
+            function updateUnitToggleColors(isDark) {
+                const activeText = isDark ? 'text-white' : 'text-black';
+                // Uses text-gray-900 for inactive text in light theme
+                const inactiveText = isDark ? 'text-gray-400' : 'text-gray-900'; 
+
+                // Update the KG/LBS labels
+                kgLabel.className = `text-sm transition-colors ${kgLabel.classList.contains('font-bold') ? activeText : inactiveText} ${kgLabel.classList.contains('font-bold') ? 'font-bold' : 'font-medium'}`;
+                lbsLabel.className = `text-sm transition-colors ${lbsLabel.classList.contains('font-bold') ? activeText : inactiveText} ${lbsLabel.classList.contains('font-bold') ? 'font-bold' : 'font-medium'}`;
+                
+                // Update the toggle button itself
+                if (isDark) {
+                    masterToggle.classList.remove('bg-gray-300', 'focus:ring-black');
+                    masterToggle.classList.add('bg-white', 'focus:ring-white');
+                    unitToggleSlider.classList.remove('bg-white');
+                    unitToggleSlider.classList.add('bg-black');
+                } else {
+                    masterToggle.classList.remove('bg-white', 'focus:ring-white');
+                    masterToggle.classList.add('bg-gray-300', 'focus:ring-black');
+                    unitToggleSlider.classList.remove('bg-black');
+                    unitToggleSlider.classList.add('bg-white');
+                }
+                
+                // Ensure the unit toggle state is correctly set regardless of theme change
+                updateUnitUI(false); 
+            }
+
+            // Theme options listener
+            themeOptions.forEach(button => {
+                button.addEventListener('click', () => {
+                    const newTheme = button.dataset.theme;
+                    applyTheme(newTheme);
+                });
+            });
+
+            // Menu button listener
+            menuButton.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent document click listener from immediately closing it
+                settingsMenu.classList.toggle('hidden');
+            });
+            
+            // Close menu if user clicks outside of it
+            document.addEventListener('click', (event) => {
+                const target = event.target;
+                const isMenuButton = menuButton.contains(target);
+                const isSettingsMenu = settingsMenu.contains(target);
+                
+                if (!isMenuButton && !isSettingsMenu && !settingsMenu.classList.contains('hidden')) {
+                    settingsMenu.classList.add('hidden');
+                }
+            });
+
+            
+            // Initial theme setup (Default is dark)
+            applyTheme('dark'); 
+
+            // --- THEME LOGIC END ---
+
 
             /**
              * Shows a temporary, non-blocking notification message.
              */
             function showNotification(message, type) {
-                const bgColor = type === 'success' ? '#fff' : '#444'; 
-                const textColor = type === 'success' ? 'black' : 'white';
+                const isDark = body.classList.contains('dark-theme');
+                const bgColor = type === 'success' ? (isDark ? '#333' : '#eee') : (isDark ? '#555' : '#ccc'); 
+                const textColor = type === 'success' ? (isDark ? 'white' : 'black') : (isDark ? 'white' : 'black');
                 const tempMessage = document.createElement('div');
                 tempMessage.textContent = message;
                 tempMessage.style.cssText = `
@@ -248,7 +438,7 @@
                     border-radius: 8px; 
                     z-index: 1000; 
                     font-weight: bold; 
-                    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
                     transition: opacity 0.3s ease-in-out;
                 `;
                 document.body.appendChild(tempMessage);
@@ -263,32 +453,31 @@
             /**
              * Updates the UI (labels, input visibility) based on the current unit system.
              */
-            function updateUnitUI() {
+            function updateUnitUI(hideResults = true) {
                 const isKg = unitSystem === 'kg';
+                const isDark = body.classList.contains('dark-theme');
+                
+                // Determine text colors based on the current theme
+                const activeText = isDark ? 'text-white' : 'text-black';
+                // Uses text-gray-900 for inactive text in light theme
+                const inactiveText = isDark ? 'text-gray-400' : 'text-gray-900'; 
 
-                // 1. Update Master Toggle Visuals (Styled for Dark Theme)
+                // 1. Update Master Toggle Visuals (Unit Toggle)
+                masterToggle.setAttribute('aria-checked', !isKg);
+                
+                // Handle slider position
                 if (isKg) {
-                    masterToggle.setAttribute('aria-checked', 'false');
-                    masterToggle.classList.remove('bg-gray-600'); 
-                    masterToggle.classList.add('bg-white'); // White track for contrast
-                    toggleSlider.classList.remove('translate-x-5');
-                    toggleSlider.classList.add('translate-x-0'); // Black slider
+                    unitToggleSlider.classList.remove('translate-x-5');
+                    unitToggleSlider.classList.add('translate-x-0');
                     
-                    kgLabel.classList.add('font-bold', 'text-white');
-                    kgLabel.classList.remove('font-medium', 'text-gray-400');
-                    lbsLabel.classList.remove('font-bold', 'text-white');
-                    lbsLabel.classList.add('font-medium', 'text-gray-400');
+                    kgLabel.className = `text-sm font-bold transition-colors ${activeText}`;
+                    lbsLabel.className = `text-sm font-medium transition-colors ${inactiveText}`;
                 } else {
-                    masterToggle.setAttribute('aria-checked', 'true');
-                    masterToggle.classList.add('bg-gray-600'); // Dark track
-                    masterToggle.classList.remove('bg-white'); 
-                    toggleSlider.classList.add('translate-x-5');
-                    toggleSlider.classList.remove('translate-x-0'); // White slider
+                    unitToggleSlider.classList.add('translate-x-5');
+                    unitToggleSlider.classList.remove('translate-x-0');
                     
-                    kgLabel.classList.remove('font-bold', 'text-white');
-                    kgLabel.classList.add('font-medium', 'text-gray-400');
-                    lbsLabel.classList.add('font-bold', 'text-white');
-                    lbsLabel.classList.remove('font-medium', 'text-gray-400');
+                    kgLabel.className = `text-sm font-medium transition-colors ${inactiveText}`;
+                    lbsLabel.className = `text-sm font-bold transition-colors ${activeText}`;
                 }
 
                 // 2. Update Labels and Visibility
@@ -300,18 +489,21 @@
                 inputWeightKg.required = isKg;
                 inputWeightLbs.required = !isKg;
                 
-                // Hide results on unit change
-                resultsDiv.classList.add('hidden');
+                // Hide results on unit change, unless explicitly disabled (e.g., during theme switch)
+                if (hideResults) {
+                    resultsDiv.classList.add('hidden');
+                }
             }
 
-            // Event listener for the master toggle
+            // Event listener for the master toggle (Unit Toggle)
             masterToggle.addEventListener('click', () => {
                 unitSystem = unitSystem === 'kg' ? 'lbs' : 'kg';
                 updateUnitUI();
             });
             
-            // Initial UI setup
+            // Initial UI setup (Called here once DOM is loaded)
             updateUnitUI(); 
+            updateUnitToggleColors(body.classList.contains('dark-theme'));
 
 
             // --- Core Calculation Logic ---
@@ -338,13 +530,19 @@
                 let html = '';
 
                 repMaxTargets.forEach(target => {
-                    const weight = (oneRM * (target.percent / 100)).toFixed(1);
-                    const repsText = target.reps === 1 ? '1RM' : `${target.reps}RM`;
-                    const colorClass = target.reps === 1 ? 'font-bold text-white' : 'text-white';
+                    // Use Math.round(x * 10) / 10 to ensure proper rounding to 1 decimal place 
+                    // based on the calculated percentage.
+                    const rawWeight = oneRM * (target.percent / 100);
+                    const weight = (Math.round(rawWeight * 10) / 10).toFixed(1);
                     
+                    const repsText = target.reps === 1 ? '1RM' : `${target.reps}RM`;
+                    // Highlight 1RM text
+                    const colorClass = target.reps === 1 ? 'font-bold' : '';
+                    
+                    // Uses text-gray-900 for the rep max label in light theme
                     html += `
-                        <div class="flex justify-between items-center py-2 border-b border-gray-800 last:border-b-0">
-                            <span class="text-sm font-medium text-gray-400">${repsText} Target:</span>
+                        <div class="flex justify-between items-center py-2 border-b dark:border-gray-800 border-gray-200 last:border-b-0">
+                            <span class="text-sm font-medium dark:text-gray-400 text-gray-900">${repsText} Target:</span>
                             <span class="text-xl font-brand ${colorClass}">${weight} ${unitLabel}</span>
                         </div>
                     `;
@@ -378,25 +576,35 @@
                 // Round 1RM to the nearest 0.1 for consistency
                 const final1RMValue = current1RM.toFixed(1);
 
-                // 3. Calculate Training Zones (using CB2's logic for list generation)
-                const trainingZonesHtml = percentages.map(percent => {
+                // 3. Calculate Training Zones (UPDATED to use trainingZonesData structure)
+                const trainingZonesHtml = trainingZonesData.map(zone => {
+                    const { percent, goal, reps } = zone;
+                    
                     // Calculate and round training weight to 1 decimal place
                     const rawTrainingWeight = current1RM * (percent / 100);
-                    const trainingWeight = rawTrainingWeight.toFixed(1);
+                    const trainingWeight = (Math.round(rawTrainingWeight * 10) / 10).toFixed(1);
 
-                    let colorClass = 'text-white';
+                    let colorClass = '';
+                    // Highlight key strength zones (80%+)
                     if (percent === 100 || percent >= 80) {
-                        colorClass = 'font-bold text-white'; // Highlight key strength zones (80%+)
-                    } else if (percent < 60) {
-                         colorClass = 'text-gray-400'; // Dim lower conditioning zones (<60%)
+                        colorClass = 'font-bold'; 
+                    } 
+                    // Dim lower conditioning zones (<60%) 
+                    if (percent < 60) {
+                         // Uses text-gray-900 for dimmed weight text in light theme
+                         colorClass += ' dark:text-gray-400 text-gray-900'; 
                     }
 
-
-                    // Using CB1 styling classes for the list structure
+                    // Using a multi-line flex structure for zone info
                     return `
-                        <div class="flex justify-between items-center py-2 border-b border-gray-800 last:border-b-0">
-                            <span class="text-sm font-medium text-gray-400">${percent}% of 1RM:</span>
-                            <span class="text-xl font-brand ${colorClass}">${trainingWeight} ${unitLabel}</span>
+                        <div class="flex justify-between items-start py-2 border-b dark:border-gray-800 border-gray-200 last:border-b-0">
+                            <div class="flex flex-col">
+                                <!-- Zone % is bold/main color -->
+                                <span class="text-sm font-bold block">${percent}% of 1RM:</span>
+                                <!-- Uses text-gray-900 for goal/reps text in light theme -->
+                                <span class="text-xs font-medium dark:text-gray-400 text-gray-900">${goal} (${reps})</span>
+                            </div>
+                            <span class="text-2xl font-brand ${colorClass.trim()} pt-0.5">${trainingWeight} ${unitLabel}</span>
                         </div>
                     `;
                 }).join('');
@@ -408,16 +616,16 @@
                 document.getElementById('final-1rm').textContent = `${final1RMValue} ${unitLabel}`;
                 
                 // Set Training Zones
-                const zonesTitle = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Training Zone Targets</h4>`;
+                const zonesTitle = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b dark:border-gray-700 border-gray-300 pb-2">Training Zone Targets</h4>`;
                 document.getElementById('training-zones').innerHTML = zonesTitle + trainingZonesHtml;
                 
                 // Set Rep Max Targets
-                const targetsTitle = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Estimated Rep Max Weights</h4>`;
+                const targetsTitle = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b dark:border-gray-700 border-gray-300 pb-2">Estimated Rep Max Weights</h4>`;
                 repMaxTargetsDiv.innerHTML = targetsTitle + repMaxTargetsHtml;
 
                 resultsDiv.classList.remove('hidden');
                 
-                // Store results for copying (From CB2)
+                // Store results for copying
                 resultsDiv.dataset.final1rm = final1RMValue;
                 resultsDiv.dataset.unit = unitLabel;
                 resultsDiv.dataset.weightLifted = weight.toFixed(1);
@@ -438,8 +646,10 @@
                 resultsDiv.classList.add('hidden');
                 current1RM = 0;
                 // Clear the dynamically added content
-                document.getElementById('training-zones').innerHTML = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Training Zone Targets</h4>`;
-                document.getElementById('rep-max-targets').innerHTML = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Estimated Rep Max Weights</h4>`;
+                const zoneH4 = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b dark:border-gray-700 border-gray-300 pb-2">Training Zone Targets</h4>`;
+                const targetsH4 = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b dark:border-gray-700 border-gray-300 pb-2">Estimated Rep Max Weights</h4>`;
+                document.getElementById('training-zones').innerHTML = zoneH4;
+                document.getElementById('rep-max-targets').innerHTML = targetsH4;
                 // Reset to initial KG state
                 unitSystem = 'kg';
                 updateUnitUI(); 
@@ -471,10 +681,11 @@ Estimated 1RM: ${final1rm} ${unit} (Epley Formula)
 
 --- Training Zones ---
 `;
-                // Add zone breakdown
-                percentages.forEach(percent => {
-                    const trainingWeight = (current1RM * (percent / 100)).toFixed(1);
-                    textToCopy += `${percent}%: ${trainingWeight} ${unit}\n`;
+                // Add zone breakdown, including goal
+                trainingZonesData.forEach(zone => {
+                    const rawTrainingWeight = current1RM * (zone.percent / 100);
+                    const trainingWeight = (Math.round(rawTrainingWeight * 10) / 10).toFixed(1);
+                    textToCopy += `${zone.percent}% (${zone.goal}, ${zone.reps}): ${trainingWeight} ${unit}\n`;
                 });
                 
                 textToCopy += `
@@ -482,7 +693,8 @@ Estimated 1RM: ${final1rm} ${unit} (Epley Formula)
 `;
                 // Add Rep Max targets
                 repMaxTargets.forEach(target => {
-                    const weight = (current1RM * (target.percent / 100)).toFixed(1);
+                    const rawWeight = current1RM * (target.percent / 100);
+                    const weight = (Math.round(rawWeight * 10) / 10).toFixed(1);
                     const repsText = target.reps === 1 ? '1RM' : `${target.reps}RM`;
                     textToCopy += `${repsText}: ${weight} ${unit}\n`;
                 });
