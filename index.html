@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1RM Calculator - Coach Chris</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide icons for aesthetics -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Import custom fonts: Inter for body, Oswald for branding */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Oswald:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000; /* Dark background from CB1 */
+            color: #ffffff; /* Light text from CB1 */
+            min-height: 100vh;
+        }
+
+        .font-brand {
+            font-family: 'Oswald', sans-serif; /* Branding font from CB1 */
+        }
+
+        /* Input styling for the dark theme from CB1 */
+        input {
+            background-color: #111111;
+            border: 1px solid #333333;
+            color: #ffffff;
+            padding: 0.75rem;
+            border-radius: 0.25rem;
+            transition: border-color 0.2s;
+            font-size: 1rem; /* Ensure good size for mobile tap target */
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ffffff;
+        }
+        
+        /* Hide number input spinners (from CB2) */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+    <!-- Header / Branding Area (From Code Block 1) -->
+    <header class="w-full max-w-md px-6 py-8 flex justify-between items-start">
+        <div class="flex flex-col select-none">
+            <h1 class="font-brand font-bold text-4xl leading-none tracking-wide text-white mb-1">COACH CHRIS</h1>
+            <h2 class="font-brand font-bold text-lg leading-none text-gray-400 mb-[2px]">CIRCULAR ROOTS COACHING</h2>
+            <h3 class="font-brand font-bold text-lg leading-none text-gray-600">TRAIN UNCNVNTNL</h3>
+        </div>
+        <div class="pt-1">
+             <i data-lucide="dumbbell" class="w-8 h-8 text-white"></i>
+        </div>
+    </header>
+
+    <!-- Main Content Area: The Calculator Itself -->
+    <main class="w-full max-w-md px-6 flex-grow pb-12">
+        <div class="w-full pt-4 h-full">
+            <h2 class="font-brand text-4xl uppercase tracking-widest font-bold mb-8 text-center">1RM Calculator</h2>
+            
+            <!-- FORM CONTAINER (Used CB2's form structure and ID) -->
+            <form id="calculator-form">
+                <p class="text-center text-gray-400 text-sm mb-6">
+                    Calculate your estimated One-Rep Max (1RM) based on a sub-maximal lift (2-12 reps).
+                </p>
+
+                <!-- MASTER UNIT TOGGLE (From CB2, styled for CB1's dark theme) -->
+                <div class="flex justify-between items-center space-x-3 mb-6 pt-2 pb-4 border-b border-gray-700">
+                    <span class="text-sm font-bold uppercase text-gray-400">Weight Unit:</span>
+                    <div class="flex items-center space-x-2">
+                        <span id="unit-label-kg" class="text-sm font-bold text-white transition-colors">KG</span>
+                        <button type="button" id="master-toggle" class="relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white bg-white" role="switch" aria-checked="false">
+                            <!-- Toggle Slider: translate-x-0 (KG) or translate-x-5 (LBS) -->
+                            <span class="pointer-events-none inline-block h-5 w-5 rounded-full bg-black shadow transform ring-0 transition ease-in-out duration-200 translate-x-0"></span>
+                        </button>
+                        <span id="unit-label-lbs" class="text-sm font-medium text-gray-400 transition-colors">LBS</span>
+                    </div>
+                </div>
+                
+                <div id="one-rm-input-form" class="space-y-4">
+                    
+                    <!-- Weight Lifted Input Group (From CB2 - dual inputs, managed by JS visibility) -->
+                    <label class="block">
+                        <span class="text-sm font-bold block mb-1">Weight Lifted (<span id="weight-unit-label">KG</span>)</span>
+                        <!-- KG Input -->
+                        <div id="weight_kg_group" class="hidden">
+                            <input type="number" id="weight_kg" step="0.1" placeholder="e.g. 100" required class="w-full">
+                        </div>
+                        <!-- LBS Input -->
+                        <div id="weight_lbs_group" class="hidden">
+                            <input type="number" id="weight_lbs" step="0.1" placeholder="e.g. 225" required class="w-full">
+                        </div>
+                    </label>
+
+                    <!-- Reps Performed Input (Used CB2's ID for consistency: 'reps') -->
+                    <label class="block">
+                        <span class="text-sm font-bold block mb-1">Repetitions Performed (2-12)</span>
+                        <input id="reps" type="number" min="2" max="12" placeholder="e.g., 5" required class="w-full">
+                    </label>
+                    
+                    <!-- Submit Button -->
+                    <button type="submit" id="calculate-btn" class="w-full mt-6 py-4 bg-white text-black text-xl font-bold uppercase rounded-sm hover:opacity-80 transition-opacity shadow-lg">
+                        ESTIMATE 1RM & TRAINING ZONES
+                    </button>
+                </div>
+            </form>
+
+            <!-- RESULTS DISPLAY (Styled from CB1, populated by CB2 logic) -->
+            <div id="results" class="hidden mt-8 pt-6 border-t border-gray-700 space-y-4">
+                <h3 class="text-xl font-bold uppercase tracking-wider mb-2">Estimated Strength</h3>
+                
+                <!-- Primary 1RM Result Area (Matches CB1's large display style) -->
+                <div class="p-4 border border-white rounded-lg text-center">
+                    <p class="text-sm uppercase text-gray-400">Your Max Lift (1RM - Epley Formula)</p>
+                    <p class="text-5xl font-brand font-bold mt-1 text-white">
+                        <span id="final-1rm">0.0 KG</span>
+                    </p>
+                </div>
+
+                <!-- Training Zone List (From CB2's list structure, styled for CB1) -->
+                <div id="training-zones" class="pt-2">
+                    <h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Training Zone Targets</h4>
+                    <!-- Data injected by JS -->
+                </div>
+                
+                <!-- Rep Max List (New Section) -->
+                <div id="rep-max-targets" class="pt-2">
+                    <h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Estimated Rep Max Weights</h4>
+                    <!-- Data injected by JS -->
+                </div>
+                
+                <!-- About Your Results Section with <strong> tags -->
+                <div id="about-results" class="pt-2 mt-6">
+                    <h4 class="text-xl font-bold uppercase tracking-wider mb-2 border-b border-gray-700 pb-2">About Your Results</h4>
+                    <ul class="text-sm space-y-2 text-gray-400 list-disc list-inside px-2">
+                        <li>The Rep Max targets assume perfect execution and recovery, but serve as excellent benchmarks for setting weight progression.</li>
+                        <li><strong>Strength (80-100%):</strong> Low reps (1-6), high intensity, maximizing neurological adaptations.</li>
+                        <li><strong>Hypertrophy/Volume (60-80%):</strong> Moderate reps (6-15), focusing on mechanical tension and metabolic stress.</li>
+                        <li><strong>Endurance/Conditioning (Under 60%):</strong> High reps (15+), ideal for warm-ups, technical practice, and increasing muscular endurance.</li>
+                        <li>Always prioritize good form over hitting a calculated weight.</li>
+                    </ul>
+                </div>
+
+                <!-- Action Buttons (From CB2, styled for CB1's theme) -->
+                <div class="flex space-x-3 pt-4 border-t border-gray-700 mt-6">
+                    <button type="button" id="copy-results-btn" class="flex-1 flex items-center justify-center py-3 px-4 text-sm font-semibold text-black bg-white rounded-lg hover:bg-gray-200 transition duration-300 shadow-md">
+                        <i data-lucide="copy" class="w-4 h-4 mr-2"></i>
+                        Copy Results
+                    </button>
+                    <button type="button" id="reset-btn" class="flex-1 flex items-center justify-center py-3 px-4 text-sm font-semibold text-white border border-gray-600 bg-gray-900 rounded-lg hover:bg-gray-800 transition duration-300 shadow-md">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 mr-2"></i>
+                        Reset
+                    </button>
+                </div>
+
+                <p class="text-xs text-gray-500 mt-4 pt-4 border-t border-gray-800 text-center">
+                    The 1RM is an estimated value calculated using the Epley formula: $1RM = W \times (1 + \frac{R}{30})$.
+                </p>
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- Footer (UPDATED with full branding and tagline) -->
+    <footer class="w-full text-center py-6 px-6 text-gray-600 text-xs space-y-3">
+        <p class="text-gray-500 text-[10px] leading-relaxed max-w-sm mx-auto">
+            Disclaimer: The 1RM estimates provided are based on the Epley formula and are theoretical. 
+            Always consult a fitness professional and use proper form and caution when training near maximal capacity. 
+            These calculations are for informational purposes only.
+        </p>
+        <!-- Dynamic Copyright Year -->
+        <p class="text-gray-400 font-semibold text-xs pt-1">
+            &copy; <span id="current-year"></span> Coach Chris | Circular Roots Coaching | Train UNCNVNTNL. All Rights Reserved
+        </p>
+        <!-- Tagline with line breaks via spacing -->
+        <p class="text-gray-500 text-sm font-bold mt-4">
+            Fitter. Stronger. Better.
+        </p>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons for dynamic buttons
+        lucide.createIcons();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DYNAMIC COPYRIGHT YEAR START ---
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            // --- DYNAMIC COPYRIGHT YEAR END ---
+
+            const form = document.getElementById('calculator-form');
+            const resultsDiv = document.getElementById('results');
+            
+            // MASTER UNIT STATE: 'kg' (default) or 'lbs'
+            let unitSystem = 'kg'; 
+            let current1RM = 0; // Store the last calculated 1RM value
+            const masterToggle = document.getElementById('master-toggle');
+            const toggleSlider = masterToggle.querySelector('span');
+            const kgLabel = document.getElementById('unit-label-kg');
+            const lbsLabel = document.getElementById('unit-label-lbs');
+            const weightUnitLabel = document.getElementById('weight-unit-label');
+            const repMaxTargetsDiv = document.getElementById('rep-max-targets');
+
+            // --- Unit Group Elements and Inputs ---
+            const weightKgGroup = document.getElementById('weight_kg_group');
+            const weightLbsGroup = document.getElementById('weight_lbs_group');
+            const inputWeightKg = document.getElementById('weight_kg');
+            const inputWeightLbs = document.getElementById('weight_lbs');
+            const inputReps = document.getElementById('reps');
+
+            // Standard training percentages (EXPANDED TO 50%)
+            const percentages = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50]; 
+            
+            // Common Rep Max targets based on Epley formula approximation
+            const repMaxTargets = [
+                { reps: 1, percent: 100 }, // 1RM (100%)
+                { reps: 3, percent: 93.5 }, // Approx. 3RM (using W=1RM/(1+3/30))
+                { reps: 5, percent: 87 },  // Approx. 5RM
+                { reps: 8, percent: 79 },  // Approx. 8RM
+                { reps: 10, percent: 75 }, // Approx. 10RM
+            ];
+
+            /**
+             * Shows a temporary, non-blocking notification message.
+             */
+            function showNotification(message, type) {
+                const bgColor = type === 'success' ? '#fff' : '#444'; 
+                const textColor = type === 'success' ? 'black' : 'white';
+                const tempMessage = document.createElement('div');
+                tempMessage.textContent = message;
+                tempMessage.style.cssText = `
+                    position: fixed; 
+                    top: 20px; 
+                    left: 50%; 
+                    transform: translateX(-50%); 
+                    background: ${bgColor}; 
+                    color: ${textColor}; 
+                    padding: 12px 20px; 
+                    border-radius: 8px; 
+                    z-index: 1000; 
+                    font-weight: bold; 
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+                    transition: opacity 0.3s ease-in-out;
+                `;
+                document.body.appendChild(tempMessage);
+                
+                // Auto-remove after 3 seconds
+                setTimeout(() => {
+                    tempMessage.style.opacity = '0';
+                    setTimeout(() => tempMessage.remove(), 300);
+                }, 3000);
+            }
+
+            /**
+             * Updates the UI (labels, input visibility) based on the current unit system.
+             */
+            function updateUnitUI() {
+                const isKg = unitSystem === 'kg';
+
+                // 1. Update Master Toggle Visuals (Styled for Dark Theme)
+                if (isKg) {
+                    masterToggle.setAttribute('aria-checked', 'false');
+                    masterToggle.classList.remove('bg-gray-600'); 
+                    masterToggle.classList.add('bg-white'); // White track for contrast
+                    toggleSlider.classList.remove('translate-x-5');
+                    toggleSlider.classList.add('translate-x-0'); // Black slider
+                    
+                    kgLabel.classList.add('font-bold', 'text-white');
+                    kgLabel.classList.remove('font-medium', 'text-gray-400');
+                    lbsLabel.classList.remove('font-bold', 'text-white');
+                    lbsLabel.classList.add('font-medium', 'text-gray-400');
+                } else {
+                    masterToggle.setAttribute('aria-checked', 'true');
+                    masterToggle.classList.add('bg-gray-600'); // Dark track
+                    masterToggle.classList.remove('bg-white'); 
+                    toggleSlider.classList.add('translate-x-5');
+                    toggleSlider.classList.remove('translate-x-0'); // White slider
+                    
+                    kgLabel.classList.remove('font-bold', 'text-white');
+                    kgLabel.classList.add('font-medium', 'text-gray-400');
+                    lbsLabel.classList.add('font-bold', 'text-white');
+                    lbsLabel.classList.remove('font-medium', 'text-gray-400');
+                }
+
+                // 2. Update Labels and Visibility
+                weightUnitLabel.textContent = isKg ? 'KG' : 'LBS';
+                weightKgGroup.classList.toggle('hidden', !isKg);
+                weightLbsGroup.classList.toggle('hidden', isKg);
+
+                // Set required attribute on visible input only
+                inputWeightKg.required = isKg;
+                inputWeightLbs.required = !isKg;
+                
+                // Hide results on unit change
+                resultsDiv.classList.add('hidden');
+            }
+
+            // Event listener for the master toggle
+            masterToggle.addEventListener('click', () => {
+                unitSystem = unitSystem === 'kg' ? 'lbs' : 'kg';
+                updateUnitUI();
+            });
+            
+            // Initial UI setup
+            updateUnitUI(); 
+
+
+            // --- Core Calculation Logic ---
+
+            /**
+             * Calculates the 1RM using the Epley formula.
+             * @param {number} weight - Weight lifted.
+             * @param {number} reps - Reps performed.
+             * @returns {number} The estimated 1RM.
+             */
+            function calculate1RM(weight, reps) {
+                // Epley Formula: 1RM = W * (1 + R/30)
+                return weight * (1 + (reps / 30));
+            }
+
+            /**
+             * Generates the HTML for the estimated Rep Max Weights.
+             * @param {number} oneRM - The calculated 1RM.
+             * @param {string} unitLabel - The unit (KG or LBS).
+             * @returns {string} HTML content for the rep max table.
+             */
+            function generateRepMaxTable(oneRM, unitLabel) {
+                
+                let html = '';
+
+                repMaxTargets.forEach(target => {
+                    const weight = (oneRM * (target.percent / 100)).toFixed(1);
+                    const repsText = target.reps === 1 ? '1RM' : `${target.reps}RM`;
+                    const colorClass = target.reps === 1 ? 'font-bold text-white' : 'text-white';
+                    
+                    html += `
+                        <div class="flex justify-between items-center py-2 border-b border-gray-800 last:border-b-0">
+                            <span class="text-sm font-medium text-gray-400">${repsText} Target:</span>
+                            <span class="text-xl font-brand ${colorClass}">${weight} ${unitLabel}</span>
+                        </div>
+                    `;
+                });
+                return html;
+            }
+
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault(); 
+                
+                // 1. Gather & Validate Inputs
+                let weight, unitLabel;
+                const reps = parseInt(inputReps.value);
+                
+                if (unitSystem === 'kg') {
+                    weight = parseFloat(inputWeightKg.value);
+                    unitLabel = 'KG';
+                } else {
+                    weight = parseFloat(inputWeightLbs.value);
+                    unitLabel = 'LBS';
+                }
+
+                if (isNaN(weight) || weight <= 0 || isNaN(reps) || reps < 2 || reps > 12) {
+                    showNotification('Please enter a valid positive weight and reps (2-12).', 'error');
+                    return;
+                }
+
+                // 2. Calculate 1RM
+                current1RM = calculate1RM(weight, reps);
+                // Round 1RM to the nearest 0.1 for consistency
+                const final1RMValue = current1RM.toFixed(1);
+
+                // 3. Calculate Training Zones (using CB2's logic for list generation)
+                const trainingZonesHtml = percentages.map(percent => {
+                    // Calculate and round training weight to 1 decimal place
+                    const rawTrainingWeight = current1RM * (percent / 100);
+                    const trainingWeight = rawTrainingWeight.toFixed(1);
+
+                    let colorClass = 'text-white';
+                    if (percent === 100 || percent >= 80) {
+                        colorClass = 'font-bold text-white'; // Highlight key strength zones (80%+)
+                    } else if (percent < 60) {
+                         colorClass = 'text-gray-400'; // Dim lower conditioning zones (<60%)
+                    }
+
+
+                    // Using CB1 styling classes for the list structure
+                    return `
+                        <div class="flex justify-between items-center py-2 border-b border-gray-800 last:border-b-0">
+                            <span class="text-sm font-medium text-gray-400">${percent}% of 1RM:</span>
+                            <span class="text-xl font-brand ${colorClass}">${trainingWeight} ${unitLabel}</span>
+                        </div>
+                    `;
+                }).join('');
+                
+                // 4. Generate Rep Max Targets
+                const repMaxTargetsHtml = generateRepMaxTable(current1RM, unitLabel);
+
+                // 5. Display Results
+                document.getElementById('final-1rm').textContent = `${final1RMValue} ${unitLabel}`;
+                
+                // Set Training Zones
+                const zonesTitle = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Training Zone Targets</h4>`;
+                document.getElementById('training-zones').innerHTML = zonesTitle + trainingZonesHtml;
+                
+                // Set Rep Max Targets
+                const targetsTitle = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Estimated Rep Max Weights</h4>`;
+                repMaxTargetsDiv.innerHTML = targetsTitle + repMaxTargetsHtml;
+
+                resultsDiv.classList.remove('hidden');
+                
+                // Store results for copying (From CB2)
+                resultsDiv.dataset.final1rm = final1RMValue;
+                resultsDiv.dataset.unit = unitLabel;
+                resultsDiv.dataset.weightLifted = weight.toFixed(1);
+                resultsDiv.dataset.reps = reps;
+                
+                // Scroll to results for better mobile UX
+                resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+
+            // --- Reset and Copy Functions ---
+
+            /**
+             * Resets the entire calculator form and hides results.
+             */
+            function resetCalculator() {
+                form.reset();
+                resultsDiv.classList.add('hidden');
+                current1RM = 0;
+                // Clear the dynamically added content
+                document.getElementById('training-zones').innerHTML = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Training Zone Targets</h4>`;
+                document.getElementById('rep-max-targets').innerHTML = `<h4 class="text-xl font-bold uppercase tracking-wider mb-2 mt-6 border-b border-gray-700 pb-2">Estimated Rep Max Weights</h4>`;
+                // Reset to initial KG state
+                unitSystem = 'kg';
+                updateUnitUI(); 
+                showNotification('Calculator reset successfully.', 'success');
+                // Scroll back to the top of the form
+                document.body.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            /**
+             * Copies the calculated results to the clipboard.
+             */
+            function copyResults() {
+                const final1rm = resultsDiv.dataset.final1rm;
+                const unit = resultsDiv.dataset.unit;
+                const weightLifted = resultsDiv.dataset.weightLifted;
+                const reps = resultsDiv.dataset.reps;
+
+                if (!final1rm) {
+                    showNotification('Please calculate results first.', 'error');
+                    return;
+                }
+                
+                // Generate detailed copy text (excluding the "About Your Results" content)
+                let textToCopy = `
+COACH CHRIS | 1RM Estimation
+--------------------------------
+Input: ${weightLifted} ${unit} for ${reps} reps
+Estimated 1RM: ${final1rm} ${unit} (Epley Formula)
+
+--- Training Zones ---
+`;
+                // Add zone breakdown
+                percentages.forEach(percent => {
+                    const trainingWeight = (current1RM * (percent / 100)).toFixed(1);
+                    textToCopy += `${percent}%: ${trainingWeight} ${unit}\n`;
+                });
+                
+                textToCopy += `
+--- Estimated Rep Maxes ---
+`;
+                // Add Rep Max targets
+                repMaxTargets.forEach(target => {
+                    const weight = (current1RM * (target.percent / 100)).toFixed(1);
+                    const repsText = target.reps === 1 ? '1RM' : `${target.reps}RM`;
+                    textToCopy += `${repsText}: ${weight} ${unit}\n`;
+                });
+                
+                textToCopy = textToCopy.trim();
+
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                textarea.style.position = 'fixed'; 
+                textarea.style.opacity = '0'; 
+                document.body.appendChild(textarea);
+                textarea.select();
+
+                try {
+                    document.execCommand('copy');
+                    showNotification('1RM results copied to clipboard!', 'success');
+                } catch (err) {
+                    console.error('Could not copy text: ', err);
+                    showNotification('Failed to copy results.', 'error');
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            }
+
+            // Attach event listeners for buttons
+            document.getElementById('reset-btn').addEventListener('click', resetCalculator);
+            document.getElementById('copy-results-btn').addEventListener('click', copyResults);
+        });
+    </script>
+</body>
+</html>
+
